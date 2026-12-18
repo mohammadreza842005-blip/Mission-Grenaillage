@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission grenaillage</title>
+<meta name="claude:search" content="Un jeu de vocabulaire technique sur le grenaillage : huit mots à retrouver à partir de leur définition, cachée au départ. Chaque mini-jeu réussi dévoile un mot de la définition, du moins utile au plus utile, cinq au plus : surtout des quiz de cours sur les traitements thermiques des aciers et les microstructures à reconnaître au microscope, mais aussi des questions de maths, des blagues de métallurgiste en question-réponse et des jeux de mémoire ou de réflexe. Style escape game ou jeu de piste à l'esthétique industrielle, jaune sécurité et acier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--y:#f2c200;--top:light-dark(#f2c200,#3a3100);--topink:light-dark(#151515,#f2c200);--page:light-dark(#eef0f2,#111315);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#151515,#eceff1);--soft:light-dark(#5d656c,#a3abb2);--line:light-dark(#d7dce0,#30353a);--steel:light-dark(#2f5d78,#7fb4d4);--ok:light-dark(#1d7a4a,#5fd39a);--ko:light-dark(#c62828,#ff8a80);--blank:light-dark(#c9d0d6,#3a4046)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+.st{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--top);color:var(--topink);padding:22px 0 70px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:radial-gradient(circle at 50% 50%,light-dark(#2a2a2a,#f2c200) 3px,transparent 3.6px) 0 0/18px 18px,radial-gradient(circle at 50% 50%,light-dark(#555,#8a7400) 2px,transparent 2.6px) 9px 9px/18px 18px;opacity:.35}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.score{font-weight:700;font-size:18px}
+.score b{font-size:26px}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog i{flex:1;height:10px;border-radius:3px;background:light-dark(rgba(0,0,0,.18),rgba(242,194,0,.2))}
+.prog i.d{background:light-dark(#151515,#f2c200)}
+.prog i.c{background:light-dark(#fff,#fff7c2)}
+.lead{margin:8px 0 0;max-width:60ch}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hrow"><h1 class="st">Mission grenaillage</h1><div class="score">Score <b id="pts">0</b> / <span id="max">80</span></div></div>
+    <p class="lead"><span id="nbw">8</span> mots à trouver. Réussis des mini-jeux (quiz de cours, microstructures, maths, blagues…) pour dévoiler la définition : 1 mot par victoire, du moins utile au plus utile, 5 mini-jeux au maximum. Attention : un mini-jeu raté re-cache le dernier mot dévoilé. Moins tu utilises d'indices, plus tu gagnes de points.</p>
+    <div class="prog" id="prog"></div>
+  </div>
+</header>
+
+<style>
+main{margin-top:-50px;position:relative}
+.card{background:var(--card);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.14);padding:22px 20px;border-top:8px solid var(--y)}
+.lvl{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:14px;font-weight:600}
+.boxes{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin:18px 0 6px}
+.bw{display:flex;gap:4px}
+.bw span{width:clamp(19px,5.8vw,36px);height:clamp(28px,8vw,46px);border-bottom:4px solid var(--ink);display:grid;place-items:center;font:400 clamp(18px,5vw,30px)/1 "Saira Stencil One",Impact,sans-serif}
+.nb{text-align:center;color:var(--soft);font-size:14px;margin:0 0 16px}
+.def{font-size:19px;line-height:2;background:light-dark(#f6f7f8,#15181a);border-radius:12px;padding:14px 16px}
+.def .k{display:inline-block;height:.95em;vertical-align:-.1em;border-radius:4px;background:var(--blank)}
+.def .n{background:light-dark(#fff2b0,#4a3f00);border-radius:4px;padding:0 2px;animation:pop .5s}
+@keyframes pop{from{background:var(--y)}}
+.guess{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.guess input{flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.guess input.bad{border-color:var(--ko);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.go{background:var(--ink);color:var(--card)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.play{background:var(--y);color:#151515;flex:1 1 240px}
+.pass{background:transparent;border:1px solid var(--line);color:var(--soft)}
+.msg{min-height:1.5em;margin:8px 0 0;font-weight:600}
+.msg.ko{color:var(--ko)}.msg.ok{color:var(--ok)}
+.win{text-align:center}
+.win h2{font-size:clamp(30px,7vw,44px);margin:10px 0 0;line-height:1.1}
+.win .w{font:400 clamp(34px,9vw,56px)/1.1 "Saira Stencil One",Impact,sans-serif;margin:8px 0;overflow-wrap:anywhere}
+.win p{max-width:56ch;margin:8px auto 18px}
+</style>
+<main class="wrap">
+  <div class="card" id="card"></div>
+</main>
+
+<style>
+.mg{margin-top:18px;background:var(--card);border-radius:18px;border:2px solid var(--steel);padding:18px 18px 20px}
+.mg[hidden]{display:none}
+.mgh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mg h3{margin:0;font-size:26px;line-height:1.1;color:var(--steel)}
+.mg .x{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.mg .info{color:var(--soft);margin:4px 0 14px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px;margin:0 auto}
+.grid.m4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid button{height:64px;font-size:26px;background:light-dark(#e4e8eb,#2a2f34);color:var(--ink)}
+.grid button.on{background:var(--steel);color:#fff}
+.grid button.dn{background:light-dark(#cfe9da,#1f4a33);color:var(--ok)}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:300px;margin:0 auto}
+.pads button{height:100px;opacity:.55;transition:opacity .1s,transform .1s}
+.pads button.lit{opacity:1;transform:scale(1.04)}
+.track{position:relative;height:56px;border-radius:12px;background:light-dark(#e4e8eb,#2a2f34);overflow:hidden;margin-bottom:14px}
+.zone{position:absolute;top:0;bottom:0;background:light-dark(#b9e3c8,#25573b)}
+.mark{position:absolute;top:6px;bottom:6px;width:8px;margin-left:-4px;border-radius:4px;background:var(--ink)}
+.calc{font-size:30px;text-align:center;margin:6px 0 12px;font-weight:700}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row input{width:140px;min-height:48px;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:20px}
+.big{display:block;width:100%;max-width:360px;margin:0 auto;background:var(--steel);color:#fff;min-height:56px;font-size:18px}
+.fb{text-align:center;font-weight:600;min-height:1.5em;margin:12px 0 0}
+.scope{width:min(280px,78vw);aspect-ratio:1;margin:0 auto 14px;border-radius:50%;overflow:hidden;position:relative;border:6px solid #222;background:#222}
+.scope canvas{width:100%;height:100%;display:block}
+.scope::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 34px 10px rgba(0,0,0,.6)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:440px;margin:0 auto}
+.choices button{background:light-dark(#e4e8eb,#2a2f34);color:var(--ink);min-height:52px;padding:6px 10px;line-height:1.2}
+.choices .r{background:var(--ok);color:#fff}.choices .wr{background:var(--ko);color:#fff}
+.expl{max-width:440px;margin:12px auto 0;text-align:center}
+.expl .big{margin-top:12px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--y);color:#151515;margin-bottom:4px}
+.qtag{margin:0;color:var(--steel);font-weight:700;font-size:14px}
+.q{font-size:19px;font-weight:600;line-height:1.35;margin:4px 0 14px}
+.choices.one{grid-template-columns:minmax(0,1fr);max-width:560px}
+.choices.one button{text-align:start;padding:10px 14px}
+.lost{color:var(--ko);font-weight:700;margin:-4px 0 8px}
+.ans{font-size:26px;line-height:1.2;margin:4px 0 8px;color:var(--steel)}
+</style>
+<section class="wrap"><div class="mg" id="mg" hidden></div></section>
+
+<style>
+.recap{margin:30px auto 50px}
+.recap h3{font-size:26px;margin:0 0 8px}
+.recap ol{padding-left:1.4em;margin:0}
+.recap li{padding:10px 0;border-bottom:1px solid var(--line)}
+.recap strong{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;font-size:20px}
+.recap span{color:var(--soft)}
+.reset{background:transparent;border:1px solid var(--line);color:var(--soft);margin-top:16px}
+</style>
+<style>
+.orga{margin-top:30px}
+.orga>.pass{width:100%}
+.ed{background:var(--card);border-radius:16px;border:2px dashed var(--line);padding:16px;margin-top:12px}
+.ed[hidden]{display:none}
+.ed h3{font-size:26px;margin:0 0 4px}
+.note{color:var(--soft);font-size:14px;margin:0 0 12px}
+.er{display:flex;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.er b{font:400 22px/44px "Saira Stencil One",Impact,sans-serif;width:28px;text-align:center;flex:none}
+.ef{flex:1;display:grid;gap:8px}
+.ef input,.ef textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--page);color:var(--ink);font:inherit;font-size:16px}
+.ef input{min-height:44px;font-weight:700}
+.ef textarea{min-height:76px;resize:vertical}
+.er .del{background:transparent;color:var(--ko);border:1px solid var(--line);padding:0 12px}
+</style>
+<section class="wrap orga" hidden style="display:none">
+  <button class="pass" id="edOpen">Modifier les mots et les définitions</button>
+  <div class="ed" id="ed" hidden>
+    <h3 class="st">Tes mots</h3>
+    <p class="note">Attention, cette partie montre les réponses : ne l'ouvre pas devant les joueurs. Dans la 3e case, écris les mots à cacher, séparés par des virgules, du moins utile au plus utile (5 au maximum) ; laisse-la vide pour un choix automatique. Une fois enregistrée, ta liste remplace celle du jeu pour toutes les personnes qui ouvrent le lien, et la partie repart de zéro.</p>
+    <div id="edRows"></div>
+    <div class="tools"><button class="pass" id="edAdd">Ajouter un mot</button><button class="play" id="edSave">Enregistrer pour tout le monde</button><button class="pass" id="edCancel">Annuler</button></div>
+    <p class="msg" id="edMsg"></p>
+  </div>
+</section>
+
+<section class="wrap recap" id="recap"></section>
+
+<script type="application/json" id="words">
+[["Grenaillage", "Procédé consistant à projeter des billes sur un matériau dans le but d'augmenter la tenue à la fatigue.", ["procédé", "augmenter", "fatigue", "projeter", "billes"]], ["Éprouvette Almen", "Éprouvette permettant de quantifier l'intensité du procédé de grenaillage.", ["procédé", "quantifier", "intensité", "grenaillage", "Éprouvette"]], ["Grenailleuse", "Une machine industrielle utilisée pour projeter des billes (appelées grenailles) à grande vitesse sur une pièce métallique afin de modifier son état de surface et ses propriétés mécaniques.", ["surface", "vitesse", "projeter", "machine", "grenailles"]], ["Écrouissage", "Durcissement d'un métal provoqué par une déformation plastique.", ["métal", "provoqué", "plastique", "déformation", "Durcissement"]], ["Courbe de saturation", "Représente l'évolution de la flèche Almen en fonction du temps, permet de déterminer le temps de grenaillage nécessaire pour obtenir une intensité de traitement optimale, sans prolonger inutilement l'opération.", ["Almen", "grenaillage", "Représente", "évolution", "prolonger"]], ["Contraintes résiduelles de compression", "Sollicitations mécaniques qui restent présentes dans la surface d'une pièce métallique après le traitement, même lorsqu'aucun effort extérieur ne lui est appliqué.", ["surface", "traitement", "effort", "restent", "Sollicitations"]], ["Dureté", "Capacité d'un matériau à résister à la pénétration.", ["matériau", "Capacité", "résister", "pénétration"]], ["Taux de recouvrement", "Correspond au pourcentage de la surface de la pièce qui a été impacté au moins une fois par les billes de grenaillage.", ["grenaillage", "billes", "surface", "impacté", "pourcentage"]]]
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const W=JSON.parse($("words").textContent),N=W.length;
+const KEY=JSON.stringify(W);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const toks=d=>d.split(" ").filter(Boolean).map(t=>{const m=t.match(/^([(«"“]*)(.*?)([.,;:!?)»"”]*)$/);return{lead:m[1],core:m[2],p:m[3],key:norm(m[2].replace(/^[a-zàâéèêëîïôûùç]+['’]/i,""))}});
+const STOP=new Set("dans pour avec sans plus tres sont etre leur leurs cette entre apres avant meme lorsqu lorsque aucun aucune dont ainsi elle elles nous vous mais donc comme tout tous toute toutes fois moins afin quand chaque celui celle ceux sous vers chez etait peut fait faire cela ceci autre autres".split(" "));
+function hideKeys(w){
+  const T=toks(w[1]),valid=new Set(T.map(t=>t.key));
+  const own=Array.isArray(w[2])?w[2]:typeof w[2]==="string"?w[2].split(","):[];
+  const ks=[...new Set(own.map(x=>norm(String(x).trim().replace(/^[a-zàâéèêëîïôûùç]+['’]/i,""))).filter(k=>k&&valid.has(k)))].slice(0,5);
+  if(ks.length)return ks;
+  const ans=w[0].split(/\s+/).map(norm).filter(a=>a.length>=4),sc=k=>k.length+(ans.some(a=>k.slice(0,6)===a.slice(0,6))?100:0);
+  return [...valid].filter(k=>k.length>=4&&!STOP.has(k)).sort((a,b)=>sc(b)-sc(a)).slice(0,5).sort((a,b)=>sc(a)-sc(b));
+}
+const nm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z]+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,""):w).join("");
+let S,cur=null,fresh=false;
+
+function fresh0(){return{key:KEY,lv:0,rev:0,games:0,phase:"play",got:[]}}
+function pts(){return S.got.reduce((a,b)=>a+b,0)}
+function render(){
+  $("pts").textContent=pts();$("max").textContent=N*10;$("nbw").textContent=N;
+  $("prog").innerHTML=W.map((_,i)=>`<i class="${i<S.got.length?"d":i===S.lv?"c":""}"></i>`).join("");
+  const c=$("card");
+  if(S.phase==="end"){
+    c.innerHTML=`<div class="win"><h2 class="st">Mission terminée</h2><div class="w">${pts()} / ${N*10}</div><p>${S.got.filter(x=>x>0).length} mots trouvés sur ${N}.</p><button class="go" id="again">Rejouer</button></div>`;
+    $("again").onclick=reset;recap();return;
+  }
+  const [word,def]=W[S.lv],T=toks(def),H=hideKeys(W[S.lv]),hid=H.slice(S.rev),nw=H[S.rev-1],parts=word.split(/\s+/);
+  if(S.phase!=="play"){
+    const g=S.got[S.lv];
+    c.innerHTML=`<div class="win"><h2 class="st">${S.phase==="found"?"Bien joué !":"Raté pour celui-là"}</h2><div class="w">${esc(word)}</div><p>${esc(def)}</p><p><b>${S.phase==="found"?"+"+g+" points":"0 point"}</b></p><button class="go" id="nx">${S.lv<N-1?"Mot suivant":"Voir le score final"}</button></div>`;
+    $("nx").onclick=()=>{S.lv++;S.rev=0;S.games=0;S.phase=S.lv>N-1?"end":"play";render()};
+    recap();return;
+  }
+  const worth=Math.max(2,10-2*S.games);
+  c.innerHTML=`<div class="lvl"><span>Mot ${S.lv+1} sur ${N}</span><span>Vaut ${worth} points</span></div>
+  <div class="boxes" aria-label="${esc(parts.map(p=>p.length).join(" + "))} lettres">${parts.map(p=>`<span class="bw">${[...p].map(()=>"<span></span>").join("")}</span>`).join("")}</div>
+  <p class="nb">${parts.length>1?parts.length+" mots : "+parts.map(p=>p.length).join(" + ")+" lettres":word.length+" lettres"}</p>
+  <div class="def">${T.map(t=>{
+    if(hid.includes(t.key))return `${esc(t.lead)}<span class="k" style="width:${(t.core.length*.55).toFixed(2)}em" aria-label="mot caché"></span>${esc(t.p)}`;
+    return esc(t.lead)+(fresh&&t.key===nw?`<span class="n">${esc(t.core)}</span>`:esc(t.core))+esc(t.p);
+  }).join(" ")}</div>
+  <form class="guess" id="gf"><input id="g" autocomplete="off" autocapitalize="characters" placeholder="Ta proposition" aria-label="Ta proposition"><button class="go">Valider</button></form>
+  <p class="msg" id="msg"></p>
+  <div class="tools"><button class="play" id="pl" ${hid.length?"":"disabled"}>${hid.length?"Mini-jeu : débloquer 1 mot ("+hid.length+(hid.length>1?" cachés)":" caché)"):"Toute la définition est dévoilée"}</button><button class="pass" id="ps">Je passe</button></div>`;
+  fresh=false;
+  $("gf").onsubmit=e=>{e.preventDefault();const v=$("g").value;if(!v.trim())return;
+    if(nm(v)===nm(word)){closeMg();S.got[S.lv]=worth;S.phase="found";render()}
+    else{const m=$("msg");m.className="msg ko";m.textContent="Ce n'est pas ça, essaie encore.";const g=$("g");g.classList.remove("bad");void g.offsetWidth;g.classList.add("bad")}};
+  $("pl").onclick=()=>openMg();
+  $("ps").onclick=()=>{closeMg();S.got[S.lv]=0;S.phase="pass";render()};
+  recap();
+}
+function recap(){
+  const done=S.got.length;
+  $("recap").innerHTML=done?`<h3 class="st">Mots trouvés</h3><ol>${W.slice(0,done).map((w,i)=>`<li><strong>${esc(w[0])}</strong> <span>(${S.got[i]} pts)</span><br>${esc(w[1])}</li>`).join("")}</ol><button class="reset" id="rs">Recommencer depuis le début</button>`:"";
+  if(done)$("rs").onclick=reset;
+}
+function reset(){closeMg();S=fresh0();render();scrollTo(0,0)}
+function lose(){
+  if(!S||S.phase!=="play"||S.rev<1)return "";
+  S.rev--;fresh=false;render();
+  const m=$("msg");m.className="msg ko";m.textContent="Mini-jeu raté : le dernier mot dévoilé est de nouveau caché.";
+  return " Le dernier mot dévoilé est de nouveau caché.";
+}
+function unlock(){
+  S.rev=Math.min(S.rev+1,hideKeys(W[S.lv]).length);fresh=true;S.games++;closeMg();render();
+  const m=$("msg");m.className="msg ok";m.textContent="Mini-jeu réussi : 1 mot dévoilé !";
+  $("card").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- mini-jeux ---------- */
+const box=$("mg");
+function frame(title,info,tag){
+  box.hidden=false;
+  box.innerHTML=`<div class="mgh"><div>${tag?`<span class="tag">${tag}</span>`:""}<h3 class="st">${title}</h3></div><button class="x" id="mx">Fermer</button></div><p class="info">${info}</p><div id="mb"></div><p class="fb" id="fb"></p>`;
+  $("mx").onclick=closeMg;box.scrollIntoView({behavior:"smooth",block:"start"});
+  return $("mb");
+}
+function say(t,ok){const f=$("fb");if(f){f.textContent=t;f.style.color=ok?"var(--ok)":"var(--ko)"}}
+function closeMg(){if(cur){cur.alive=false;if(cur.stop)cur.stop()}cur=null;box.hidden=true;box.innerHTML=""}
+/* 2/3 de cours (quiz + microstructure), 1/3 d'autres jeux */
+function pick(){
+  if(!S.bt||!S.bt.length)S.bt=shuf(["c","c","o"]);
+  if(S.bt.pop()==="c"){if(!S.bc||!S.bc.length)S.bc=shuf(["quiz","quiz","quiz","micro"]);return S.bc.pop()}
+  if(!S.bo||!S.bo.length)S.bo=shuf(["math","blague","memoire","ordre","reflexe","sequence"]);return S.bo.pop();
+}
+function openMg(){closeMg();cur={alive:true};GAMES[pick()](cur)}
+function draw(list,usedKey){
+  S[usedKey]=S[usedKey]||[];if(S[usedKey].length>=list.length)S[usedKey]=[];
+  const free=list.map((_,i)=>i).filter(i=>!S[usedKey].includes(i)),i=free[rnd(0,free.length-1)];S[usedKey].push(i);return list[i];
+}
+/* QCM partagé par le quiz de cours et les blagues */
+function qcm(b,item,again,tagged){
+  const [tag,q,good,...rest]=item,expl=rest.pop(),opts=shuf([good,...rest]);
+  b.innerHTML=`${tagged?`<p class="qtag">${esc(tag)}</p>`:""}<p class="q">${esc(q)}</p><div class="choices one">${opts.map((o,i)=>`<button data-o="${i}">${esc(o)}</button>`).join("")}</div><div class="expl" id="ex"></div>`;
+  say("");
+  b.querySelector(".choices").onclick=e=>{const k=e.target.closest("[data-o]");if(!k||b.dataset.done)return;b.dataset.done=1;
+    const ok=opts[+k.dataset.o]===good;k.className=ok?"r":"wr";if(!ok)b.querySelectorAll("[data-o]")[opts.indexOf(good)].className="r";
+    const lost=ok?"":lose();
+    $("ex").innerHTML=`<p><b>${ok?"Exact !":"Raté. La bonne réponse : "+esc(good)+"."}</b> ${esc(expl)}</p>${lost?`<p class="lost">${lost.trim()}</p>`:""}<button class="big" id="cn">${ok?"Continuer":"Une autre question"}</button>`;
+    $("cn").onclick=()=>{delete b.dataset.done;ok?unlock():again()}};
+}
+
+const QUIZ=[
+["Diagramme fer-carbone","À quelle température le fer pur passe-t-il de Fe α à Fe γ ?","910 °C","727 °C","1394 °C","769 °C","C'est le point A3 : le fer α (cubique centré) devient du fer γ (cubique à faces centrées)."],
+["Diagramme fer-carbone","Quelle est la structure cristalline du fer γ (austénite) ?","Cubique à faces centrées","Cubique centré","Hexagonale compacte","Quadratique","Le fer α et le fer δ sont cubiques centrés, le fer γ est cubique à faces centrées."],
+["Diagramme fer-carbone","Que se passe-t-il au point de Curie, à 769 °C ?","Le fer perd son ferromagnétisme","Le fer fond","La perlite se forme","La martensite apparaît","Au-dessus de 769 °C (A2), le fer devient paramagnétique, sans changer de structure cristalline."],
+["Diagramme fer-carbone","Où se trouve le point eutectoïde du diagramme fer-cémentite ?","0,77 % C à 727 °C","2,11 % C à 1148 °C","0,02 % C à 727 °C","0,77 % C à 910 °C","À ce point, l'austénite à 0,77 % C se transforme en ferrite + cémentite : c'est la perlite."],
+["Diagramme fer-carbone","La perlite est un agrégat de…","Ferrite et cémentite en lamelles","Austénite et martensite","Ferrite et graphite","Cémentite et austénite","Elle naît de la réaction eutectoïde γ0,77 → α0,02 + Fe3C."],
+["Diagramme fer-carbone","Quelle est la formule de la cémentite ?","Fe3C","Fe2C","FeC3","Fe3N","C'est un carbure de fer à maille orthorhombique, très dur et fragile."],
+["Diagramme fer-carbone","Un acier à 0,40 % C refroidi lentement contient…","De la ferrite proeutectoïde et de la perlite","Uniquement de la perlite","De la cémentite secondaire et de la perlite","De la martensite","Avec moins de 0,77 % C, l'acier est hypoeutectoïde : la ferrite se forme d'abord, puis le reste devient perlite."],
+["Diagramme fer-carbone","Dans un acier à 1,3 % C refroidi au four, où se place la cémentite secondaire ?","Aux joints des anciens grains d'austénite","Au centre des grains","En aiguilles dans la martensite","Nulle part, elle ne se forme pas","L'acier est hypereutectoïde : la cémentite secondaire borde les anciens grains d'austénite, et l'intérieur devient perlite."],
+["Diagramme fer-carbone","Le carbone, le nickel et le manganèse sont des éléments…","Gammagènes","Alphagènes","Carburigènes uniquement","Sans aucun effet","Ils agrandissent le domaine de l'austénite (γ)."],
+["Diagramme fer-carbone","Le chrome, le molybdène et le silicium sont des éléments…","Alphagènes","Gammagènes","Sans aucun effet","Toujours interstitiels","Ils réduisent le domaine γ au profit de la ferrite α."],
+["Diagramme fer-carbone","Quelle est la solubilité maximale du carbone dans la ferrite α ?","Environ 0,02 %","0,77 %","2,11 %","6,67 %","La ferrite dissout très peu de carbone, alors que l'austénite peut en dissoudre jusqu'à 2,11 %."],
+["Diagramme fer-carbone","Quand le fer passe de α à γ à 910 °C, son volume…","Diminue (contraction d'environ 1 %)","Augmente fortement","Ne change pas","Double","Le fer γ, cubique à faces centrées, est plus compact : on mesure une contraction d'environ 1,03 %."],
+["Introduction","Quelle filière de production d'acier émet le moins de CO2 par tonne ?","La filière électrique, surtout à base de ferrailles","La filière fonte (haut fourneau)","Les deux émettent autant","Aucune n'émet de CO2","Environ 200 kg de CO2 par tonne pour la filière électrique, contre environ 2 000 kg pour la filière fonte."],
+["Hors équilibre","Comment se fait la transformation martensitique ?","Sans diffusion, par cisaillement","Par diffusion à longue distance","Par fusion locale","Uniquement pendant un long maintien","C'est une transformation displacive : les atomes bougent un peu, tous ensemble, par cisaillement."],
+["Hors équilibre","Que signifient Ms et Mf ?","Début et fin de la transformation martensitique","Martensite solide et martensite fondue","Maximum de solubilité et fusion","Masse spécifique et masse finale","Martensite start et martensite finish. Sous Ms la martensite commence à se former."],
+["Hors équilibre","Pourquoi la martensite est-elle si dure ?","Le carbone en sursaturation bloque les dislocations","Elle ne contient pas de carbone","Ses grains sont très gros","Elle est cubique à faces centrées","Le carbone piégé déforme le réseau du fer et empêche les dislocations de bouger."],
+["Hors équilibre","La dureté de la martensite augmente surtout avec…","La teneur en carbone","La taille de grain","La température ambiante","Le temps passé à l'air","Au-delà d'environ 0,8 % C, l'austénite résiduelle augmente fortement."],
+["Hors équilibre","Quelle est la maille de la martensite ?","Quadratique (cubique déformée)","Cubique à faces centrées","Hexagonale","Orthorhombique","Le carbone piégé allonge la maille cubique, qui devient quadratique."],
+["Hors équilibre","Comment se forme la bainite ?","Lors d'un maintien isotherme, par diffusion à courte distance","À l'équilibre, très lentement","Uniquement par trempe très rapide","Pendant la fusion","Elle se forme entre le domaine de la perlite et celui de la martensite."],
+["Hors équilibre","Dans la bainite, les petits carbures Fe3C sont…","Alignés dans la direction des aiguilles de ferrite","En lamelles régulières comme dans la perlite","Absents","Remplacés par du graphite","Le carbone se redistribue sur de courtes distances et précipite en petits nodules alignés."],
+["Hors équilibre","Comment appelle-t-on l'austénite qui reste après une trempe ?","L'austénite résiduelle","L'austénite primaire","La ferrite delta","La perlite fine","Elle n'a pas eu le temps de se transformer ; sa quantité augmente avec la teneur en carbone."],
+["Austénitisation","Quel est le but de l'austénitisation ?","Mettre le carbone en solution dans l'austénite","Faire fondre la surface","Créer des lamelles de perlite","Retirer le fer","C'est l'étape préliminaire avant une trempe ou un autre traitement."],
+["Austénitisation","Que risque-t-on si on austénitise trop chaud ou trop longtemps ?","Un grossissement des grains d'austénite","La formation de graphite","Une fusion assurée","La disparition du carbone","Les grains grossissent, ce qui dégrade les propriétés mécaniques."],
+["Austénitisation","Quel composé est le plus utilisé pour contrôler la taille du grain austénitique ?","Le nitrure d'aluminium (AlN)","La cémentite","Le graphite","L'oxyde de fer","On utilise aussi les nitrures et carbures de titane."],
+["Austénitisation","D'après la norme ASTM, plus l'indice G est grand, plus les grains sont…","Petits","Gros","Allongés","Durs","Le nombre de grains par mm² vaut m = 8 × 2^G : il augmente avec G."],
+["TTT et TRC","Que représente un diagramme TTT ?","Les transformations lors de maintiens isothermes (Transformation, Température, Temps)","Les transformations en refroidissement continu","La trempe, la traction et la ténacité","La texture des tôles","Le diagramme en refroidissement continu, lui, s'appelle TRC."],
+["TTT et TRC","Que représente un diagramme TRC ?","Les transformations pendant un refroidissement continu","Les transformations à température constante","Le chauffage jusqu'à la fusion","La recristallisation","On y lit les phases formées selon la vitesse de refroidissement."],
+["TTT et TRC","Quelle technique sert à relever les points de transformation ?","La dilatométrie","L'essai Charpy","Le grenaillage","La peinture thermique","Une transformation de phase change le volume : on la repère sur la courbe de dilatation."],
+["TTT et TRC","Qu'est-ce que la trempabilité ?","L'aptitude à former de la martensite en évitant ferrite, perlite et bainite","L'aptitude à être mouillé par l'eau","La résistance à la corrosion","La facilité à être soudé","Elle s'améliore avec certains éléments d'alliage (Ni, Cr…) et les conditions d'austénitisation."],
+["TTT et TRC","Quel est le risque d'une trempe trop rapide ?","Des tapures de trempe (fissures)","Un grossissement de grain","Une recristallisation","La formation de perlite","De trop forts gradients thermiques font fissurer la pièce."],
+["TTT et TRC","Qu'est-ce que la trempe étagée martensitique (martempering) ?","Plonger la pièce dans un bain de sel pour égaliser sa température, puis la refroidir à l'air","Tremper deux fois de suite à l'eau","Laisser la pièce longtemps au four","Refroidir dans l'azote liquide","Cela limite les gradients thermiques et donc les tapures."],
+["Revenu","Quand fait-on un revenu ?","Après la trempe, à une température sous Ac1","Avant la trempe, au-dessus de Ac3","Pendant la fusion","Seulement à température ambiante","La trempe donne de la martensite dure mais fragile ; le revenu vient ensuite."],
+["Revenu","Quel est le but du revenu ?","Trouver un compromis entre résistance (Re, Rm) et ductilité/résilience","Rendre l'acier le plus dur possible","Faire grossir les grains","Ajouter du carbone en surface","Plus la température de revenu est haute, plus la dureté baisse."],
+["Revenu","Au-delà de 450 °C au revenu, que fait la cémentite ?","Elle coalesce en particules plus grosses","Elle se transforme en austénite","Elle disparaît","Elle forme des lamelles","Viennent ensuite la restauration puis la recristallisation (600 à 700 °C)."],
+["Recuits","À quoi sert le recuit de détensionnement ?","Éliminer les contraintes résiduelles","Affiner le grain","Homogénéiser la composition","Durcir la surface","Il se fait sous Ac1 et garde les propriétés mécaniques."],
+["Recuits","À quoi sert le recuit de globulisation ?","Rassembler la cémentite en globules pour faciliter la déformation","Former de la martensite","Créer des lamelles fines","Enrichir la surface en azote","La cémentite coalesce en petites billes dans la ferrite."],
+["Recuits","À quoi sert le recuit de régénération ?","Affiner le grain (pièces forgées, moulées, soudées)","Supprimer le carbone","Mettre la surface en compression","Former de la bainite","Il se fait au-dessus de Ac1."],
+["Recuits","Quel est l'objectif général d'un recuit ?","Approcher l'état d'équilibre (structure homogène, plus ductile)","Obtenir le plus de martensite possible","Créer des fissures contrôlées","Augmenter la rugosité","On utilise des maintiens longs et un refroidissement lent."],
+["Recristallisation","Après 70 % d'écrouissage, un acier à 0,3 % C voit…","Rm augmenter et l'allongement chuter","Rm baisser et l'allongement augmenter","Aucun changement","Sa structure devenir austénitique","Rm passe d'environ 600 à 1000 MPa et l'allongement de 30 à 2 % : le métal écroui devient fragile."],
+["Recristallisation","Quel est le moteur de la recristallisation ?","L'énergie stockée pendant l'écrouissage","La gravité","Le magnétisme","La pression atmosphérique","De nouveaux grains pauvres en dislocations grandissent aux dépens des grains écrouis."],
+["Recristallisation","La température de recristallisation vaut en général…","Entre 1/3 et 1/2 de la température de fusion (en K)","La température de fusion","727 °C pour tous les métaux","20 °C","Elle baisse quand l'écrouissage est plus fort."],
+["Recristallisation","Plus la déformation avant recuit est forte, plus les grains recristallisés sont…","Fins","Gros","Martensitiques","Inchangés","Sous une déformation critique, il n'y a même pas de recristallisation."],
+["Recristallisation","Que se passe-t-il pendant la restauration ?","Les dislocations s'annihilent et se réarrangent en parois (sous-grains)","De nouveaux grains germent","Le métal fond","Le carbone s'échappe","On parle de polygonisation : des sous-grains faiblement désorientés apparaissent."],
+["Recristallisation","Après recristallisation…","La ductilité augmente, Re et Rm diminuent","Re et Rm augmentent","La ductilité chute","Rien ne change","On efface les effets de l'écrouissage."],
+["Recristallisation","Qu'est-ce que la texture cristallographique ?","L'orientation majoritaire des grains d'un polycristal","La rugosité de la surface","La couleur du métal","La taille moyenne des grains","Elle dépend du procédé (laminage, tréfilage…) et rend les propriétés anisotropes."],
+["Nouveaux aciers","Après emboutissage à chaud, un acier 22MnB5 atteint une résistance Rm de…","Plus de 1500 MPa","Environ 300 MPa","Environ 50 MPa","10 000 MPa","Mise en forme et trempe se font en même temps : on passe de Rm ≈ 500 MPa à plus de 1500 MPa."],
+["Cémentation","En quoi consiste la cémentation ?","Enrichir la surface en carbone par diffusion","Enrichir la surface en azote","Projeter des billes sur la pièce","Recouvrir la pièce de peinture","Le carbone diffuse dans la couche superficielle de la pièce."],
+["Cémentation","À quelle température se fait la cémentation ?","Vers 900 à 950 °C, dans le domaine austénitique","Vers 500 °C","Vers 200 °C","Au-dessus de 1538 °C","L'austénite dissout beaucoup plus de carbone que la ferrite."],
+["Cémentation","Que faut-il faire après une cémentation ?","Une trempe (puis un revenu) pour durcir la couche","Rien, la surface est déjà dure","Faire fondre la pièce","Une nitruration obligatoire","C'est la martensite riche en carbone formée à la trempe qui rend la surface dure."],
+["Cémentation","Quels aciers cémente-t-on ?","Des aciers à bas carbone (environ 0,1 à 0,2 % C), comme le 20MnCr5","Des aciers à 1,3 % C","Des fontes blanches","De l'aluminium","Le cœur reste peu carboné et tenace, la surface s'enrichit."],
+["Cémentation","Quel résultat donne une cémentation suivie d'une trempe ?","Une surface dure et résistante à l'usure, avec un cœur tenace","Une pièce entièrement fragile","Une surface molle","Une pièce non magnétique","C'est idéal pour les engrenages et les arbres."],
+["Nitruration","La nitruration consiste à faire diffuser en surface…","De l'azote","Du carbone","Du nickel","De l'oxygène","L'azote forme des nitrures très durs avec certains éléments d'alliage."],
+["Nitruration","À quelle température se fait la nitruration ?","Vers 500 à 580 °C, sous Ac1","Vers 950 °C","Vers 1200 °C","Vers 100 °C","On reste dans le domaine ferritique, sans transformation de phase."],
+["Nitruration","Quel est le grand avantage de la nitruration ?","Pas de trempe nécessaire, donc très peu de déformations","Elle dure une minute","Elle ajoute du carbone à cœur","Elle rend l'acier inoxydable","La pièce ne subit pas de choc thermique."],
+["Nitruration","Quels éléments d'alliage favorisent la nitruration ?","Cr, Al, Mo, V (ils forment des nitrures durs)","Cu et Pb","Uniquement le carbone","Aucun","Exemple d'acier de nitruration : 32CrMoV13."],
+["Nitruration","Comment s'appelle la couche externe de nitrures ?","La couche de combinaison (couche blanche)","La couche de rouille","La perlite","L'austénite résiduelle","Sous elle se trouve la zone de diffusion."],
+["Grenaillage","Que crée le grenaillage de précontrainte en surface ?","Des contraintes résiduelles de compression","Des contraintes de traction","Une couche riche en carbone","Une fusion superficielle","Les impacts déforment plastiquement la surface, que le cœur remet en compression."],
+["Grenaillage","Pourquoi le grenaillage améliore-t-il la tenue en fatigue ?","La compression freine l'amorçage et la propagation des fissures","Il alourdit la pièce","Il supprime toutes les dislocations","Il fait fondre les fissures","Les fissures de fatigue démarrent presque toujours en surface."],
+["Grenaillage","Avec quoi mesure-t-on l'intensité d'un grenaillage ?","Des éprouvettes Almen (on mesure leur flèche)","L'essai Charpy","Un diagramme TTT","Un thermomètre","La plaquette grenaillée sur une face se courbe : sa flèche donne l'intensité."],
+["Grenaillage","Qu'est-ce que le taux de recouvrement ?","La part de la surface couverte par les impacts","La masse de grenaille utilisée","L'épaisseur de peinture","La vitesse de la turbine","On vise souvent au moins 100 %."],
+["Grenaillage","Quelle grenaille pour quel usage ?","Angulaire pour décaper, ronde pour la précontrainte","Ronde pour décaper, angulaire pour la précontrainte","Du sable fin pour tout","Peu importe la forme","Les arêtes vives arrachent les dépôts, les billes rondes déforment sans entailler."],
+["Grenaillage","Que subit le métal en surface pendant le grenaillage ?","Un écrouissage","Une recristallisation","Une fusion","Une carburation","Les impacts répétés déforment le métal à froid et le durcissent."],
+["Microstructures","Quelle phase est la plus douce et la plus ductile ?","La ferrite","La martensite","La cémentite","La bainite","C'est du fer presque pur, cubique centré."],
+["Microstructures","Quelle phase reste stable à l'ambiante dans un inox 304, qui n'est pas magnétique ?","L'austénite","La ferrite","La martensite","La perlite","Le nickel (gammagène) stabilise l'austénite jusqu'à l'ambiante."],
+["Microstructures","Quelle structure obtient-on par une trempe rapide ?","La martensite","La perlite","La ferrite","La cémentite globulaire","Le carbone n'a pas le temps de diffuser et reste piégé."],
+["Microstructures","Dans quel domaine de température se forme la bainite ?","Entre le domaine de la perlite et Ms","Au-dessus de 727 °C","Dans le métal liquide","Seulement sous Mf","Elle est intermédiaire entre perlite (diffusion) et martensite (cisaillement)."],
+["Microstructures","Si on refroidit plus vite (sans tremper), la perlite devient…","Plus fine (lamelles plus serrées)","Plus grossière","Du graphite","De l'austénite","Le carbone diffuse moins loin, donc les lamelles sont plus rapprochées."]
+];
+
+const JOKES=[
+[
+"Quel acier a fait un pèlerinage au Vatican ?",
+"La bainite",
+"Bainite, bénite ! Pour de vrai : elle se forme pendant un maintien isotherme, entre la perlite et la martensite."
+],
+[
+"Quel traitement thermique les banquiers préfèrent-ils ?",
+"Le revenu",
+"Pour de vrai : le revenu suit la trempe, sous Ac1, pour rendre la martensite moins fragile."
+],
+[
+"Quelle microstructure est la préférée des bijoutiers ?",
+"La perlite",
+"Des perles partout ! Pour de vrai : ce sont des lamelles de ferrite et de cémentite."
+],
+[
+"Quel traitement thermochimique les maçons adorent-ils ?",
+"La cémentation",
+"Ciment-ation… Pour de vrai : on enrichit la surface en carbone vers 900 à 950 °C."
+],
+[
+"Quel traitement un nutritionniste conseille-t-il à un acier ?",
+"La nitruration",
+"Nutrition, nitruration… Pour de vrai : on fait diffuser de l'azote vers 500 à 580 °C."
+],
+[
+"Pourquoi la grenaille est-elle invitée à toutes les soirées ?",
+"Elle sait mettre la pression (de compression)",
+"Pour de vrai : le grenaillage met la surface en compression et améliore la tenue en fatigue."
+],
+[
+"Que crie le carbone coincé dans la martensite ?",
+"« Je suis en sursaturation, laissez-moi sortir ! »",
+"Pour de vrai : ce carbone piégé bloque les dislocations et rend la martensite très dure."
+],
+[
+"Quelle phase reste toujours à la fête après la fin (Mf) ?",
+"L'austénite résiduelle",
+"Pour de vrai : une partie de l'austénite ne se transforme pas, surtout au-delà de 0,8 % C."
+],
+[
+"Pourquoi le fer γ est-il si accueillant ?",
+"Il a des faces centrées : de la place pour 2,11 % de carbone",
+"Pour de vrai : l'austénite dissout jusqu'à 2,11 % de carbone, la ferrite seulement 0,02 %."
+],
+[
+"Un acier stressé par la vie a besoin…",
+"D'un recuit de détensionnement",
+"Pour de vrai : ce recuit, sous Ac1, élimine les contraintes résiduelles."
+],
+[
+"Quelle température le fer évite-t-il s'il veut rester attirant ?",
+"Le point de Curie (769 °C)",
+"Pour de vrai : au-dessus de 769 °C, le fer n'est plus ferromagnétique."
+],
+[
+"Pourquoi la martensite a-t-elle un caractère si dur ?",
+"On l'a trempée trop vite",
+"Pour de vrai : la trempe rapide piège le carbone dans le réseau du fer."
+],
+[
+"Que se disent deux dislocations de signes opposés qui se croisent ?",
+"« On s'annihile, ça te dit ? »",
+"Pour de vrai : pendant la restauration, les dislocations de signes opposés s'annihilent."
+],
+[
+"Comment appelle-t-on un acier qui a pris l'eau sans se fissurer ?",
+"Un acier bien trempé",
+"Pour de vrai : une trempe trop brutale peut provoquer des tapures (fissures)."
+],
+[
+"Quel est le sport préféré de l'acier écroui ?",
+"La musculation : il durcit à chaque effort",
+"Pour de vrai : la déformation à froid augmente Rm mais fait chuter l'allongement."
+],
+["Quelle athlète a fait une remontada lors de la finale du 4x400 m relais féminin des championnats d'Europe d'athlétisme à Zurich en 2014 : Floria Guey, Floria Gueï, Florya Gueî ou Florya Guey ?","Floria Gueï","Avec le tréma sur le ï ! Dernière relayeuse de l'équipe de France, elle est passée de la 4e à la 1re place dans les 50 derniers mètres."]
+];
+
+const MATHS=[
+()=>{const a=rnd(6,15),b=rnd(3,9);return[`${a} × ${b}`,a*b,""]},
+()=>{const p=[10,20,25,50,75][rnd(0,4)],v=rnd(2,12)*20;return[`${p} % de ${v}`,v*p/100,`${v} × ${p} / 100`]},
+()=>{const x=rnd(2,9),a=rnd(2,6),b=rnd(1,15);return[`Trouve x : ${a}x + ${b} = ${a*x+b}`,x,`${a}x = ${a*x}, donc x = ${x}`]},
+()=>{const t=[727,910,1394,1538,769,500,950][rnd(0,6)];return[`${t} °C en kelvins (on ajoute 273)`,t+273,`${t} + 273`]},
+()=>{const l=rnd(4,15),w=rnd(2,9);return[`Aire d'un rectangle de ${l} cm sur ${w} cm (en cm²)`,l*w,`${l} × ${w}`]},
+()=>{const m=rnd(8,16),a=m-rnd(1,4),c=3*m-a-m;return[`Moyenne de ${a}, ${m} et ${c}`,m,`(${a} + ${m} + ${c}) / 3`]},
+()=>{const a=rnd(12,60),b=rnd(12,40);return[`${a} + ${b}`,a+b,""]},
+()=>{const b=rnd(3,9),q=rnd(4,12);return[`${b*q} ÷ ${b}`,q,""]}
+];
+
+const GAMES={
+quiz:c=>{const b=frame("Quiz du cours","Réponds juste pour débloquer 1 mot.","Cours");const go=()=>qcm(b,draw(QUIZ,"qu"),go,true);go()},
+blague:c=>{const b=frame("La blague du métallurgiste","Lis la question, cherche la chute, puis découvre la réponse.","Détente");const j=draw(JOKES,"ju");
+  b.innerHTML=`<p class="q">${esc(j[0])}</p><button class="big" id="jr">Voir la réponse</button><div class="expl" id="ex"></div>`;say("");
+  $("jr").onclick=()=>{$("jr").remove();$("ex").innerHTML=`<p class="ans st">${esc(j[1])}</p><p>${esc(j[2])}</p><button class="big" id="cn">Continuer</button>`;$("cn").onclick=unlock}},
+math:c=>{const b=frame("Question de maths","Réponds juste à 2 questions.","Maths");let n=0;
+  const q=()=>{const[t,ans,how]=MATHS[rnd(0,MATHS.length-1)]();
+    b.innerHTML=`<div class="calc">${t} = ?</div><form class="row" id="cf"><input id="ci" inputmode="decimal" autocomplete="off" aria-label="Résultat"><button class="go">OK</button></form><p class="fb">${n} / 2</p>`;
+    $("ci").focus({preventScroll:true});
+    $("cf").onsubmit=e=>{e.preventDefault();const v=parseFloat($("ci").value.replace(",","."));
+      if(v===ans){n++;say("Juste !",1);n>=2?unlock():q()}else{const l=lose();q();say(`Raté : c'était ${ans}${how?" ("+how+")":""}.${l} Une autre !`)}}};
+  q()},
+memoire:c=>{const b=frame("Mémoire","Retrouve les 4 paires de symboles.","Détente");const s=shuf(["◆","◆","●","●","▲","▲","■","■"]);let open=[],done=0,lock=false;
+  b.innerHTML=`<div class="grid m4">${s.map((_,i)=>`<button data-i="${i}" aria-label="Carte ${i+1}"></button>`).join("")}</div>`;
+  b.onclick=e=>{const t=e.target.closest("button");if(!t||lock||t.classList.contains("on")||t.classList.contains("dn"))return;
+    t.textContent=s[t.dataset.i];t.classList.add("on");open.push(t);
+    if(open.length===2){const[a,z]=open;open=[];
+      if(a.textContent===z.textContent){a.className=z.className="dn";if(++done===4)setTimeout(()=>c.alive&&unlock(),400)}
+      else{lock=true;setTimeout(()=>{a.textContent=z.textContent="";a.className=z.className="";lock=false},700)}}}},
+ordre:c=>{const b=frame("Dans l'ordre","Touche les nombres de 1 à 9 dans l'ordre. Une erreur et on recommence.","Détente");let k=1;
+  const drawG=()=>{k=1;b.innerHTML=`<div class="grid">${shuf([1,2,3,4,5,6,7,8,9]).map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>`};
+  drawG();b.onclick=e=>{const t=e.target.closest("button[data-n]");if(!t||t.classList.contains("dn"))return;
+    if(+t.dataset.n===k){t.className="dn";if(++k>9){say("Parfait !",1);setTimeout(()=>c.alive&&unlock(),300)}}else{const l=lose();drawG();say("Mauvais ordre, on mélange !"+l)}}},
+reflexe:c=>{const b=frame("Réflexe","Arrête le curseur dans la zone verte.","Détente");let x=0,v=0.9,raf;const z=rnd(15,70),zw=14;
+  b.innerHTML=`<div class="track"><div class="zone" style="left:${z}%;width:${zw}%"></div><div class="mark" id="mk"></div></div><button class="big" id="sb">Stop !</button>`;
+  let last=performance.now();const step=t=>{x+=v*(t-last)/16;last=t;if(x>100){x=100;v=-v}if(x<0){x=0;v=-v}const m=$("mk");if(m)m.style.left=x+"%";raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);c.stop=()=>cancelAnimationFrame(raf);
+  $("sb").onclick=()=>{if(x>=z&&x<=z+zw){cancelAnimationFrame(raf);say("Dans le mille !",1);setTimeout(()=>c.alive&&unlock(),400)}else{v*=1.08;say("Raté, réessaie !"+lose())}}},
+sequence:c=>{const b=frame("Séquence","Regarde la séquence de couleurs, puis reproduis-la.","Détente");const C=["#e53935","#1e88e5","#43a047","#f2c200"];let seq,k,busy;const T=[];
+  b.innerHTML=`<div class="pads">${C.map((col,i)=>`<button data-p="${i}" style="background:${col}" aria-label="Couleur ${i+1}"></button>`).join("")}</div><button class="big" id="sq" style="margin-top:14px">Voir la séquence</button>`;
+  const P=[...b.querySelectorAll("[data-p]")];
+  const flash=(i,d)=>T.push(setTimeout(()=>{P[i].classList.add("lit");T.push(setTimeout(()=>P[i].classList.remove("lit"),380))},d));
+  const show=()=>{seq=Array.from({length:4},()=>rnd(0,3));k=0;busy=true;say("");seq.forEach((p,j)=>flash(p,300+j*650));T.push(setTimeout(()=>{busy=false;say("À toi !",1)},300+4*650))};
+  $("sq").onclick=()=>{$("sq").textContent="Revoir une nouvelle séquence";show()};
+  c.stop=()=>T.forEach(clearTimeout);
+  b.querySelector(".pads").onclick=e=>{const t=e.target.closest("[data-p]");if(!t||busy||!seq)return;const p=+t.dataset.p;flash(p,0);
+    if(p===seq[k]){if(++k===4){busy=true;say("Bravo !",1);T.push(setTimeout(()=>c.alive&&unlock(),500))}}
+    else{busy=true;say("Raté, regarde une nouvelle séquence."+lose());T.push(setTimeout(show,900))}}},
+micro:c=>{const b=frame("Trouve la microstructure","Observe l'échantillon au microscope et choisis la bonne structure.","Cours");
+  const go=()=>{
+    const t=MS[rnd(0,MS.length-1)],opts=shuf([t,...shuf(MS.filter(m=>m!==t)).slice(0,3)]);
+    b.innerHTML=`<div class="scope"><canvas id="cv" role="img" aria-label="Micrographie à identifier"></canvas></div><div class="choices">${opts.map(m=>`<button data-m="${m.id}">${m.n}</button>`).join("")}</div><div class="expl" id="ex"></div>`;
+    say("");
+    const cv=$("cv"),D=Math.round(280*Math.min(2,devicePixelRatio||1));cv.width=cv.height=D;drawMicro(t.id,cv);
+    b.querySelector(".choices").onclick=e=>{const k=e.target.closest("[data-m]");if(!k||b.dataset.done)return;b.dataset.done=1;
+      const ok=k.dataset.m===t.id;k.className=ok?"r":"wr";if(!ok)b.querySelector(`[data-m="${t.id}"]`).className="r";
+      const lost=ok?"":lose();
+      $("ex").innerHTML=`<p><b>${ok?"Exact !":"Non, c'était : "+t.n+"."}</b> ${t.e}</p>${lost?`<p class="lost">${lost.trim()}</p>`:""}<button class="big" id="cn">${ok?"Continuer":"Nouvel échantillon"}</button>`;
+      $("cn").onclick=()=>{delete b.dataset.done;ok?unlock():go()}}};
+  go()}
+};
+const MS=[
+{id:"fer",n:"Ferrite",e:"Grains clairs et polygonaux, bien séparés par leurs joints de grains : c'est la ferrite, du fer presque pur."},
+{id:"per",n:"Perlite",e:"Des lamelles alternées sombres et claires (cémentite et ferrite) dans chaque colonie : c'est la perlite."},
+{id:"fp",n:"Ferrite + perlite",e:"Des grains clairs de ferrite mêlés à des zones sombres lamellaires de perlite : typique d'un acier hypoeutectoïde, comme un C35."},
+{id:"mar",n:"Martensite",e:"De fines aiguilles enchevêtrées qui se croisent dans quelques directions : c'est la martensite, obtenue par trempe."},
+{id:"bai",n:"Bainite",e:"Des paquets d'aiguilles parallèles, en gerbes, avec de petits carbures alignés : c'est la bainite, formée pendant un maintien isotherme."},
+{id:"aus",n:"Austénite",e:"De gros grains clairs traversés par des bandes droites et parallèles (les macles) : c'est l'austénite, par exemple dans un inox 304."},
+{id:"glo",n:"Cémentite globulaire",e:"De petites billes sombres de cémentite dans une matrice claire de ferrite : structure obtenue par un recuit de globulisation."}
+];
+function drawMicro(type,cv){
+  const D=cv.width,s=D/280,g=cv.getContext("2d"),img=g.createImageData(D,D),p=img.data;
+  const n={fer:34,per:20,fp:34,mar:12,bai:12,aus:14,glo:26}[type],dark=type==="mar"||type==="bai";
+  const S2=Array.from({length:n},()=>{const x=Math.random()*D,y=Math.random()*D,a=Math.random()*Math.PI;return{x,y,a,ca:Math.cos(a),sa:Math.sin(a),t:Math.random(),
+    pe:type==="per"||(type==="fp"&&Math.random()<.42),tw:Math.random()<.7,c:x*Math.cos(a)+y*Math.sin(a)+(Math.random()-.5)*20*s,w:(3+Math.random()*5)*s,per:(2.6+Math.random()*1.4)*s}});
+  const own=new Int16Array(D*D);
+  for(let y=0;y<D;y++)for(let x=0;x<D;x++){let bd=1e18,bi=0;for(let i=0;i<n;i++){const dx=x-S2[i].x,dy=y-S2[i].y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}own[y*D+x]=bi}
+  const st=Math.max(1,Math.round(s*1.1));
+  for(let y=0;y<D;y++)for(let x=0;x<D;x++){
+    const k=y*D+x,i=own[k],q=S2[i];let v=dark?(type==="bai"?135:150)+q.t*35:226-q.t*20;
+    if(q.pe){const pr=(x*q.ca+y*q.sa)/q.per;v=Math.sin(pr*6.283)>-.15?78:196}
+    if(type==="aus"&&q.tw){const d=Math.abs(x*q.ca+y*q.sa-q.c);if(d<q.w)v-=12;if(Math.abs(d-q.w)<.9*s)v=105}
+    const bnd=(x+st<D&&own[k+st]!==i)||(y+st<D&&own[k+st*D]!==i);
+    if(bnd)v=dark?v-25:type==="aus"?80:55;
+    v+=(Math.random()-.5)*10;
+    p[k*4]=v;p[k*4+1]=v*.95;p[k*4+2]=v*.86;p[k*4+3]=255}
+  g.putImageData(img,0,0);
+  g.lineCap="round";
+  if(type==="mar"){for(let j=0;j<420;j++){const x=Math.random()*D,y=Math.random()*D,q=S2[own[Math.floor(y)*D+Math.floor(x)]],a=q.a+rnd(0,2)*Math.PI/3+(Math.random()-.5)*.25,L=(6+Math.random()*34)*s;
+    g.strokeStyle=j%3?"rgba(55,48,40,.85)":"rgba(225,215,195,.8)";g.lineWidth=(.8+Math.random()*1.8)*s;g.beginPath();g.moveTo(x-Math.cos(a)*L/2,y-Math.sin(a)*L/2);g.lineTo(x+Math.cos(a)*L/2,y+Math.sin(a)*L/2);g.stroke()}}
+  if(type==="bai"){for(let j=0;j<46;j++){const x0=Math.random()*D,y0=Math.random()*D,q=S2[own[Math.floor(y0)*D+Math.floor(x0)]],a=q.a,ca=Math.cos(a),sa=Math.sin(a),m=rnd(6,10),L=(35+Math.random()*40)*s;
+    for(let l=0;l<m;l++){const off=(l-m/2)*3.4*s,st0=(Math.random()-.5)*8*s,len=L*(.7+Math.random()*.3),xs=x0-sa*off+ca*st0,ys=y0+ca*off+sa*st0;
+      g.strokeStyle="rgba(222,212,190,.85)";g.lineWidth=2*s;g.beginPath();g.moveTo(xs,ys);g.lineTo(xs+ca*len,ys+sa*len);g.stroke();
+      g.fillStyle="rgba(45,38,32,.9)";for(let d=4*s;d<len;d+=(5+Math.random()*4)*s){g.beginPath();g.arc(xs+ca*d-sa*1.7*s,ys+sa*d+ca*1.7*s,.9*s,0,6.283);g.fill()}}}}
+  if(type==="glo"){g.fillStyle="rgba(50,44,38,.9)";for(let j=0;j<520;j++){g.beginPath();g.arc(Math.random()*D,Math.random()*D,(.8+Math.random()*1.9)*s,0,6.283);g.fill()}}
+  g.fillStyle="#fff";g.fillRect(D*.56,D*.84,D*.2,3*s);g.font=`${11*s}px Inter,sans-serif`;g.fillText("20 µm",D*.6,D*.82);
+}
+
+/* ---------- éditeur ---------- */
+function edDraw(){
+  const open=!!S.ed;$("ed").hidden=!open;$("edOpen").hidden=open;if(!open)return;
+  $("edRows").innerHTML=S.ed.map((w,i)=>`<div class="er"><b>${i+1}</b><div class="ef"><input data-i="${i}" data-f="0" value="${esc(w[0])}" placeholder="Mot" aria-label="Mot ${i+1}" autocomplete="off"><textarea data-i="${i}" data-f="1" placeholder="Définition" aria-label="Définition ${i+1}">${esc(w[1])}</textarea><input data-i="${i}" data-f="2" value="${esc(w[2]||"")}" placeholder="Mots à cacher, du moins utile au plus utile (vide = automatique)" aria-label="Mots à cacher pour le mot ${i+1}" autocomplete="off"></div><button class="del" data-del="${i}" aria-label="Supprimer le mot ${i+1}">Supprimer</button></div>`).join("");
+}
+function edMsg(t,ok){const m=$("edMsg");m.className="msg "+(ok?"ok":"ko");m.textContent=t}
+async function edSave(){
+  const rows=S.ed.map(w=>[w[0].trim(),w[1].trim().replace(/\s+/g," "),String(w[2]||"").split(",").map(x=>x.trim()).filter(Boolean)]).filter(w=>w[0]||w[1]);
+  if(!rows.length)return edMsg("Ajoute au moins un mot.");
+  const bad=rows.findIndex(w=>!w[0]||!w[1]);if(bad>=0)return edMsg(`Le mot ${bad+1} n'a pas de mot ou pas de définition.`);
+  for(let i=0;i<rows.length;i++){const w=rows[i];
+    if(w[2].length>5)return edMsg(`Mot ${i+1} : 5 mots cachés au maximum (un par mini-jeu).`);
+    const keys=new Set(toks(w[1]).map(t=>t.key)),miss=w[2].find(x=>!keys.has(norm(x.replace(/^[a-zàâéèêëîïôûùç]+['’]/i,""))));
+    if(miss)return edMsg(`Mot ${i+1} : « ${miss} » n'est pas dans la définition.`);
+    if(!hideKeys(w).length)return edMsg(`La définition du mot ${i+1} est trop courte : il faut au moins un mot à cacher.`)}
+  if(rows.length>40)return edMsg("40 mots maximum.");
+  edMsg("Enregistrement…",1);$("edSave").disabled=true;
+  try{
+    const art=window.claude?.use?await window.claude.use("artifact"):null;
+    if(!art)throw{code:"none"};
+    let t=null;
+    for(const u of [location.href.split("#")[0],"index.html"]){try{const r=await fetch(u,{cache:"no-store"});if(r.ok){const x=await r.text();if(x.includes('id="words"')){t=x;break}}}catch(e){}}
+    if(!t)throw{code:"read"};
+    t=t.slice(Math.max(0,t.indexOf("<!DOCTYPE")));
+    const json=JSON.stringify(rows).replace(/</g,"\\u003c");
+    t=t.replace(/(<script type="application\/json" id="words">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+"\n"+json+"\n"+b);
+    await art.publish(t);
+    edMsg("Enregistré ! Le jeu se recharge avec tes mots.",1);
+  }catch(e){
+    const c=String(e&&(e.code||e.message)||e);
+    edMsg(/writer|granted/.test(c)?"Seul le propriétaire de la page (ou une personne qui a le droit de la modifier) peut changer les mots.":/conflict/.test(c)?"La page a été modifiée en même temps ailleurs. Réessaie.":c==="none"?"L'enregistrement n'est pas disponible dans cet affichage. Ouvre la page depuis Claude.":"L'enregistrement a échoué. Réessaie dans un instant.");
+  }finally{const b=$("edSave");if(b)b.disabled=false}
+}
+function edInit(){
+  $("edOpen").onclick=()=>{S.ed=W.map(w=>[w[0],w[1],Array.isArray(w[2])?w[2].join(", "):""]);edDraw();$("edMsg").textContent="";$("ed").scrollIntoView({behavior:"smooth",block:"start"})};
+  $("edCancel").onclick=()=>{S.ed=null;edDraw()};
+  $("edAdd").onclick=()=>{S.ed.push(["","",""]);edDraw();const r=$("edRows").querySelectorAll("input");r[r.length-1].focus()};
+  $("edSave").onclick=edSave;
+  $("edRows").addEventListener("input",e=>{const t=e.target;if(t.dataset.i!=null)S.ed[+t.dataset.i][+t.dataset.f]=t.value});
+  $("edRows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){S.ed.splice(+b.dataset.del,1);edDraw()}});
+  edDraw();
+}
+
+function start(d){S=d&&typeof d.lv==="number"&&d.key===KEY?d:fresh0();render();edInit()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
